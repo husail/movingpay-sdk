@@ -59,7 +59,8 @@ class MovingPayServiceProvider extends ServiceProvider
                     customerId: (string) config('movingpay.customer_id'),
                     baseUri: (string) config('movingpay.base_uri'),
                     tokenCacheKey: (string) config('movingpay.token_cache_key'),
-                    tokenRefreshSkew: (int) config('movingpay.token_refresh_skew', 60)
+                    tokenRefreshSkew: (int) config('movingpay.token_refresh_skew', 60),
+                    proxy: config('movingpay.proxy')
                 ),
                 logger: $logger,
                 formatter: $formatter,

@@ -71,10 +71,13 @@ final class Client
         ?CacheInterface $tokenCache = null,
     ) {
         $this->configuration = $configuration;
-        $this->httpClientBuilder = $httpClientBuilder ?? new Builder(CurlMtlsClientFactory::create($configuration->mtls));
+        if ($httpClientBuilder !== null && $configuration->proxy !== null && $configuration->proxy !== '') {
+            throw new \InvalidArgumentException('A proxy cannot be configured with a custom HTTP client builder.');
+        }
+        $this->httpClientBuilder = $httpClientBuilder ?? new Builder(CurlMtlsClientFactory::create($configuration->mtls, $configuration->proxy));
         $this->tokenProvider = new ClientCredentialsTokenProvider(
             $configuration->credentials,
-            CurlMtlsClientFactory::createDefault(),
+            CurlMtlsClientFactory::createDefault($configuration->proxy),
             new RequestFactory(),
             new StreamFactory(),
             $tokenCache,

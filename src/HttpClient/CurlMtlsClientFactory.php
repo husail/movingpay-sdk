@@ -12,7 +12,7 @@ use Husail\MovingPay\Configuration\MtlsConfiguration;
 
 final class CurlMtlsClientFactory
 {
-    public static function create(MtlsConfiguration $configuration): ClientInterface
+    public static function create(MtlsConfiguration $configuration, ?string $proxy = null): ClientInterface
     {
         return new Client(
             new ResponseFactory(),
@@ -25,12 +25,20 @@ final class CurlMtlsClientFactory
                 CURLOPT_SSLVERSION => CURL_SSLVERSION_TLSv1_2,
             ] + ($configuration->caBundlePath === null || $configuration->caBundlePath === ''
                 ? []
-                : [CURLOPT_CAINFO => $configuration->caBundlePath])
+                : [CURLOPT_CAINFO => $configuration->caBundlePath]) + self::proxyOptions($proxy)
         );
     }
 
-    public static function createDefault(): ClientInterface
+    public static function createDefault(?string $proxy = null): ClientInterface
     {
-        return new Client(new ResponseFactory(), new StreamFactory());
+        return new Client(new ResponseFactory(), new StreamFactory(), self::proxyOptions($proxy));
+    }
+
+    private static function proxyOptions(?string $proxy): array
+    {
+        return $proxy === null || $proxy === '' ? [] : [
+            CURLOPT_PROXY => $proxy,
+            CURLOPT_NOPROXY => '',
+        ];
     }
 }

@@ -3,6 +3,7 @@
 return [
     'base_uri' => env('MOVINGPAY_BASE_URI', 'https://api-backoffice-mtls.movingpay.com.br/api/v3'),
     'token_uri' => env('MOVINGPAY_TOKEN_URI', 'https://sso.movingpay.com.br/realms/prd-movingpay/protocol/openid-connect/token'),
+    'proxy' => env('MOVINGPAY_PROXY'),
     'client_id' => env('MOVINGPAY_CLIENT_ID'),
     'client_secret' => env('MOVINGPAY_CLIENT_SECRET'),
     'customer_id' => env('MOVINGPAY_CUSTOMER_ID'),

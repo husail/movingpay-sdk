@@ -92,6 +92,18 @@ Static `MOVINGPAY_TOKEN` and `Authentication` are no longer supported. Configure
 
 TLS server verification is always enabled. The built-in log formatter redacts authorization headers and OAuth token fields. Configure certificates outside public application directories and rotate them before their MovingPay expiration date.
 
+## Proxy
+
+Optional outbound proxy support.
+
+- Environment: set `MOVINGPAY_PROXY` to an HTTP or HTTPS URI (e.g. `http://127.0.0.1:3128`) to route OAuth and API traffic through the proxy.
+- Programmatic configuration: set the named `proxy:` field in `MovingPayConfiguration`.
+- Transport: the SDK uses an HTTP CONNECT tunnel for HTTPS destinations; the proxy itself may use HTTP or HTTPS.
+- mTLS: the client certificate/private key continue to be used for the final connection to MovingPay.
+- No fallback: when a proxy is explicitly configured, the SDK will not fall back to a direct (non-proxy) connection.
+- Custom builder: a custom HTTP client/builder is incompatible with an explicit proxy configuration; rely on the SDK default HTTP client construction when using the proxy.
+- Not configured: when `MOVINGPAY_PROXY` / `proxy:` is not set, the current behavior is preserved.
+
 ## License
 
 Licensed under the [MIT License](LICENSE.md).

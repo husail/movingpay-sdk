@@ -15,6 +15,7 @@ final class MovingPayConfiguration
         public readonly string $baseUri = self::DEFAULT_BASE_URI,
         public readonly string $tokenCacheKey = 'movingpay:access-token',
         public readonly int $tokenRefreshSkew = 60,
+        public readonly ?string $proxy = null,
     ) {
         $parts = parse_url($baseUri);
 
@@ -28,6 +29,13 @@ final class MovingPayConfiguration
 
         if ($tokenRefreshSkew < 0) {
             throw new \InvalidArgumentException('The token refresh skew cannot be negative.');
+        }
+
+        if ($proxy !== null && $proxy !== '') {
+            $proxyParts = parse_url($proxy);
+            if ($proxyParts === false || !in_array($proxyParts['scheme'] ?? null, ['http', 'https'], true) || empty($proxyParts['host'])) {
+                throw new \InvalidArgumentException('The proxy must be a valid HTTP or HTTPS URI.');
+            }
         }
     }
 }
