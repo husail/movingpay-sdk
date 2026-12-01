@@ -18,6 +18,10 @@ use Husail\MovingPay\HttpClient\RequestOptions;
 use Husail\MovingPay\HttpClient\Message\Response;
 use Husail\MovingPay\Dtos\Transacao\ParcelaResponseDto;
 use Husail\MovingPay\Dtos\Transacao\TransacaoResponseDto;
+use Husail\MovingPay\Dtos\Transacao\BloqueadasResponseDto;
+use Husail\MovingPay\Dtos\Transacao\BloqueioOperacaoResponseDto;
+use Husail\MovingPay\Dtos\Transacao\MotivosBloqueiosResponseDto;
+use Husail\MovingPay\Dtos\Transacao\DesbloqueioSolicitacaoResponseDto;
 
 final class Transacao extends AbstractApi
 {
@@ -84,5 +88,70 @@ final class Transacao extends AbstractApi
         ]);
 
         return $response->setResponseDto(ParcelaResponseDto::class);
+    }
+
+    /** Bloqueia uma transação informando o motivo. @throws ClientExceptionInterface */
+    public function bloquear(int $transacaoId, string $motivo): Response
+    {
+        return $this->httpClient->put('/transacoes/bloquear', [
+            RequestOptions::HEADERS => ['Content-Type' => 'application/json'],
+            RequestOptions::BODY => json_encode(['transaction_id' => $transacaoId, 'reason' => $motivo], JSON_THROW_ON_ERROR),
+        ])->setResponseDto(BloqueioOperacaoResponseDto::class);
+    }
+
+    /**
+     * Consulta transações bloqueadas. Sem period=personal não há recorte de data.
+     * download=1 retorna transactions como lista em vez de paginação.
+     *
+     * @param array{period?: string, start_date?: string, finish_date?: string, filter_date_by?: string, merchant?: string, transaction_id?: int, nsu?: string, tef_nsu?: string, card_brand?: string, acquirer_id?: int, capture_partner?: string, download?: int, page?: int, limit?: int} $filters
+     *
+     * @throws ClientExceptionInterface
+     */
+    public function bloqueadas(array $filters = []): Response
+    {
+        return $this->httpClient->get('/transacoes/bloqueadas/listar', [
+            RequestOptions::QUERY => $filters,
+        ])->setResponseDto(BloqueadasResponseDto::class);
+    }
+
+    /**
+     * Consulta registros de motivos de bloqueio e desbloqueio, não um catálogo de motivos.
+     *
+     * @param array{transaction_id?: int, payables_id?: int, status?: string} $filters
+     *
+     * @throws ClientExceptionInterface
+     */
+    public function motivosBloqueios(array $filters = []): Response
+    {
+        return $this->httpClient->get('/transacoes/motivos-bloqueios', [
+            RequestOptions::QUERY => $filters,
+        ])->setResponseDto(MotivosBloqueiosResponseDto::class);
+    }
+
+    /** Desbloqueia uma transação informando o motivo. @throws ClientExceptionInterface */
+    public function desbloquear(int $transacaoId, string $motivo): Response
+    {
+        return $this->httpClient->put('/transacoes/desbloquear', [
+            RequestOptions::HEADERS => ['Content-Type' => 'application/json'],
+            RequestOptions::BODY => json_encode(['transaction_id' => $transacaoId, 'reason' => $motivo], JSON_THROW_ON_ERROR),
+        ])->setResponseDto(BloqueioOperacaoResponseDto::class);
+    }
+
+    /**
+     * Solicita o desbloqueio por código ou NSU TEF. Um 200 não confirma o processamento.
+     *
+     * @throws ClientExceptionInterface
+     */
+    public function desbloquearBloqueada(string $codigo, ?string $motivo = null): Response
+    {
+        $body = ['transaction_code' => $codigo];
+        if ($motivo !== null) {
+            $body['reason'] = $motivo;
+        }
+
+        return $this->httpClient->put('/transacoes/bloqueadas/desbloquear', [
+            RequestOptions::HEADERS => ['Content-Type' => 'application/json'],
+            RequestOptions::BODY => json_encode($body, JSON_THROW_ON_ERROR),
+        ])->setResponseDto(DesbloqueioSolicitacaoResponseDto::class);
     }
 }

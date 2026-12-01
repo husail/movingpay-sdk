@@ -44,6 +44,24 @@ $response = $client->estabelecimento->todos();
 
 The SDK obtains and caches an access token automatically. Pass a PSR-16 cache implementation as the fifth argument to `Client` to share tokens between processes.
 
+## Transaction blocks
+
+```php
+$response = $client->transacao->bloquear(67314458, 'SUSPEITA DE FRAUDE');
+if ($response->successful()) {
+    $message = $response->object()->mensagem;
+}
+
+$blocked = $client->transacao->bloqueadas(['transaction_id' => 67314458]);
+$history = $client->transacao->motivosBloqueios(['transaction_id' => 67314458]);
+$direct = $client->transacao->desbloquear(67314458, 'SUSPEITA DESCARTADA');
+$request = $client->transacao->desbloquearBloqueada('67314458', 'SUSPEITA DESCARTADA');
+```
+
+Inspect `status()` and `json()` for API errors; transport exceptions propagate to the caller. A transport failure does not establish whether the API processed the request. The `motivosBloqueios` endpoint returns block/unblock history, not a catalog of allowed reasons.
+
+For `bloqueadas`, `transactions` is paginated by default and is an array when `download=1`. Without `period=personal` the listing has no date limit. It excludes approved transactions with only an individual installment blocked. The two unblock methods are distinct: a successful `desbloquearBloqueada` response acknowledges a request which may take up to 30 minutes to process, rather than confirming completion.
+
 ## Laravel
 
 Publish the configuration:
