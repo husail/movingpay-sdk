@@ -33,7 +33,19 @@ final class Transacao extends AbstractApi
      * - finish_date (string, opcional): Data do fim da venda (formato YYYY-MM-DD).
      * - NSU (string, opcional): Identificador NSU da transação.
      * - LojaID (string, opcional): Código de identificação da loja.
-     * - Situacao (string, opcional): Situação da transação.
+     * - Situacao (string|list<string>, opcional): Uma situação ou lista de situações:
+     *   - APPR: transação aprovada.
+     *   - PEDT: transação pendente.
+     *   - DECL: transação negada.
+     *   - REFD: transação desfeita.
+     *   - DEVOL: transação devolvida.
+     *   - CANCEL: transação cancelada.
+     *   - CONST: transação contestada.
+     *   - BLOCK: aprovadas e bloqueadas que tenham parcela bloqueada.
+     *   - PARCIAL: aprovadas com valor devolvido maior que zero.
+     *   - SPLITED: transação dividida.
+     *   BLOCK e PARCIAL aplicam regras próprias em vez de comparar o campo de
+     *   situação. Se uma lista contiver um deles, sua regra vale para toda a operação.
      * - Bandeira (string, opcional): Bandeira do cartão.
      * - Adquirente (string, opcional): Código de cadastro das adquirentes.
      * - TipoTransacao (int, opcional): Tipo da transação (0: Presencial, 1: E-Commerce).
@@ -48,7 +60,7 @@ final class Transacao extends AbstractApi
      * finish_date?: string,
      * NSU?: string,
      * LojaID?: string,
-     * Situacao?: string,
+     * Situacao?: string|list<string>,
      * Bandeira?: string,
      * Adquirente?: string,
      * TipoTransacao?: int,
